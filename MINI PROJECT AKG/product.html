@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Detail — EStore</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ---- BREADCRUMB ---- */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb a {
+      color: var(--primary);
+    }
+
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    .breadcrumb .sep {
+      color: var(--text-muted);
+    }
+
+    /* ---- PRODUCT DETAIL LAYOUT ---- */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 52px;
+    }
+
+    /* ---- GALLERY ---- */
+    .gallery-main {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .gallery-main img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.2s;
+    }
+
+    .gallery-thumbs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .gallery-thumbs::-webkit-scrollbar { display: none; }
+
+    .gallery-thumb {
+      width: 70px;
+      height: 70px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: var(--bg);
+      transition: border-color 0.18s;
+    }
+
+    .gallery-thumb:hover,
+    .gallery-thumb.active {
+      border-color: var(--primary);
+    }
+
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ---- PRODUCT INFO ---- */
+    .info-section {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .info-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .info-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+    }
+
+    .info-brand {
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+
+    .info-brand strong {
+      color: var(--primary);
+    }
+
+    /* Price block */
+    .price-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .price-now {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+
+    .price-detail {
+      text-align: right;
+    }
+
+    .price-was {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .price-save {
+      font-size: 0.8rem;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* Qty row */
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .qty-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      background: var(--bg);
+      border: none;
+      font-size: 1.1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .qty-btn:hover { background: var(--border); }
+
+    .qty-num {
+      min-width: 40px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .stock-info {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .stock-ok  { color: var(--green); }
+    .stock-low { color: var(--accent); }
+    .stock-out { color: var(--red); }
+
+    /* Action buttons */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-row .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 13px 20px;
+      font-size: 0.95rem;
+    }
+
+    /* Meta grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .meta-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+
+    .meta-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-value {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Tags */
+    .tags-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 4px 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* ---- SECTIONS BELOW ---- */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .description-text {
+      color: var(--text-sub);
+      line-height: 1.8;
+      font-size: 0.9rem;
+    }
+
+    .section-block {
+      margin-bottom: 40px;
+    }
+
+    /* Reviews */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .review-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .reviewer-name {
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    .review-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .review-text {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.7;
+    }
+
+    /* Back button */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 22px;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover { color: var(--primary); }
+
+    @media (max-width: 768px) {
+      .detail-grid { grid-template-columns: 1fr; gap: 24px; }
+      .info-title  { font-size: 1.3rem; }
+      .price-now   { font-size: 1.6rem; }
+    }
+
+    @media (max-width: 480px) {
+      .meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ======== NAVBAR ======== -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-logo">E<span>Store</span></a>
+
+    <div class="nav-search">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Search products…"
+             onclick="window.location.href='index.html'" readonly />
+    </div>
+
+    <a href="cart.html" class="nav-cart">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      Cart
+      <span class="cart-count" id="cart-count" style="display:none">0</span>
+    </a>
+  </div>
+</nav>
+
+<!-- ======== MAIN ======== -->
+<main class="page">
+  <div id="product-root">
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <div class="spinner-label">Loading product…</div>
+    </div>
+  </div>
+</main>
+
+<script src="utils.js"></script>
+<script>
+  // ---- READ ID FROM URL ----
+  const params    = new URLSearchParams(window.location.search);
+  const productId = parseInt(params.get('id'));
+  let   product   = null;
+  let   qty       = 1;
+
+  // ---- FETCH PRODUCT (API 2) ----
+  async function loadProduct() {
+    if (!productId) { renderError('No product specified.'); return; }
+    try {
+      const res = await fetch(`https://dummyjson.com/products/${productId}`);
+      if (!res.ok) throw new Error('Not found');
+      product = await res.json();
+      document.title = `${product.title} — EStore`;
+      render();
+    } catch (err) {
+      renderError('Product could not be loaded.');
+    }
+  }
+
+  // ---- RENDER ERROR ----
+  function renderError(msg) {
+    document.getElementById('product-root').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">😕</div>
+        <h3>${msg}</h3>
+        <p>The product may not exist or the request failed.</p>
+        <a href="index.html" class="btn btn-primary">Back to Shop</a>
+      </div>`;
+  }
+
+  // ---- RENDER PRODUCT ----
+  function render() {
+    const p           = product;
+    const discounted  = finalPrice(p.price, p.discountPercentage);
+    const hasDiscount = p.discountPercentage >= 1;
+    const savings     = p.price - discounted;
+    const images      = (p.images && p.images.length) ? p.images : [p.thumbnail];
+
+    const stockClass = p.stock > 10 ? 'stock-ok'
+                     : p.stock > 0  ? 'stock-low'
+                     :                'stock-out';
+    const stockText  = p.stock > 10 ? `In stock (${p.stock})`
+                     : p.stock > 0  ? `Only ${p.stock} left!`
+                     :                'Out of stock';
+
+    document.getElementById('product-root').innerHTML = `
+      <!-- Back link -->
+      <a class="back-link" href="javascript:history.back()">
+        ← Back to products
+      </a>
+
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="sep">/</span>
+        <a href="index.html">${categoryLabel(p.category)}</a>
+        <span class="sep">/</span>
+        <span>${p.title}</span>
+      </div>
+
+      <!-- Detail grid -->
+      <div class="detail-grid">
+
+        <!-- GALLERY -->
+        <div class="gallery-col">
+          <div class="gallery-main">
+            <img id="main-img"
+                 src="${images[0]}"
+                 alt="${p.title}"
+                 onerror="this.src='https://placehold.co/600x600/e5e7eb/6b7280?text=No+Image'" />
+          </div>
+          ${images.length > 1 ? `
+          <div class="gallery-thumbs">
+            ${images.map((img, i) => `
+              <div class="gallery-thumb ${i === 0 ? 'active' : ''}"
+                   onclick="switchImg(this, '${img}')">
+                <img src="${img}" alt="Thumb ${i+1}"
+                     onerror="this.src='https://placehold.co/70x70/e5e7eb/6b7280?text=?'" />
+              </div>`).join('')}
+          </div>` : ''}
+        </div>
+
+        <!-- INFO -->
+        <div class="info-section">
+          <!-- Badges -->
+          <div class="info-top">
+            <span class="badge badge-blue">${categoryLabel(p.category)}</span>
+            ${hasDiscount ? `<span class="badge badge-green">Save ${Math.round(p.discountPercentage)}%</span>` : ''}
+            <span class="${stockClass} stock-info">● ${stockText}</span>
+          </div>
+
+          <!-- Title & brand -->
+          <h1 class="info-title">${p.title}</h1>
+          ${p.brand ? `<p class="info-brand">by <strong>${p.brand}</strong></p>` : ''}
+
+          <!-- Rating -->
+          <div>${starsHTML(p.rating)}</div>
+
+          <!-- Price box -->
+          <div class="price-box">
+            <span class="price-now">${fmt(discounted)}</span>
+            ${hasDiscount ? `
+            <div class="price-detail">
+              <div class="price-was">Was ${fmt(p.price)}</div>
+              <div class="price-save">You save ${fmt(savings)}</div>
+            </div>` : ''}
+          </div>
+
+          <!-- Qty -->
+          <div class="qty-row">
+            <span class="qty-label">Quantity:</span>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(-1)">−</button>
+              <span class="qty-num" id="qty-display">1</span>
+              <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="action-row">
+            <button class="btn btn-primary" onclick="addToCart()"
+                    ${p.stock === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed"' : ''}>
+              🛒 Add to Cart
+            </button>
+            <button class="btn btn-outline" onclick="buyNow()"
+                    ${p.stock === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed"' : ''}>
+              Buy Now
+            </button>
+          </div>
+
+          <!-- Meta -->
+          <div class="meta-grid">
+            ${p.sku ? `<div class="meta-box"><div class="meta-label">SKU</div><div class="meta-value">${p.sku}</div></div>` : ''}
+            ${p.weight ? `<div class="meta-box"><div class="meta-label">Weight</div><div class="meta-value">${p.weight} g</div></div>` : ''}
+            ${p.warrantyInformation ? `<div class="meta-box"><div class="meta-label">Warranty</div><div class="meta-value">${p.warrantyInformation}</div></div>` : ''}
+            ${p.shippingInformation ? `<div class="meta-box"><div class="meta-label">Shipping</div><div class="meta-value">${p.shippingInformation}</div></div>` : ''}
+            ${p.returnPolicy ? `<div class="meta-box"><div class="meta-label">Returns</div><div class="meta-value">${p.returnPolicy}</div></div>` : ''}
+            ${p.minimumOrderQuantity ? `<div class="meta-box"><div class="meta-label">Min. Order</div><div class="meta-value">${p.minimumOrderQuantity}</div></div>` : ''}
+          </div>
+
+          <!-- Tags -->
+          ${p.tags && p.tags.length ? `
+          <div class="tags-row">
+            ${p.tags.map(t => `<span class="tag">#${t}</span>`).join('')}
+          </div>` : ''}
+        </div>
+      </div>
+
+      <!-- DESCRIPTION -->
+      <div class="section-block">
+        <div class="section-title">About this product</div>
+        <p class="description-text">${p.description}</p>
+      </div>
+
+      <!-- REVIEWS -->
+      ${p.reviews && p.reviews.length ? `
+      <div class="section-block">
+        <div class="section-title">Customer Reviews (${p.reviews.length})</div>
+        <div class="reviews-grid">
+          ${p.reviews.map(r => `
+            <div class="review-card">
+              <div class="review-head">
+                <div>
+                  <div class="reviewer-name">${r.reviewerName}</div>
+                  <div>${starsHTML(r.rating)}</div>
+                </div>
+                <div class="review-date">
+                  ${new Date(r.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}
+                </div>
+              </div>
+              <p class="review-text">${r.comment}</p>
+            </div>`).join('')}
+        </div>
+      </div>` : ''}
+    `;
+  }
+
+  // ---- SWITCH THUMBNAIL ----
+  function switchImg(el, src) {
+    document.getElementById('main-img').src = src;
+    document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ---- QTY CONTROL ----
+  function changeQty(delta) {
+    const maxQty = product ? product.stock : 99;
+    qty = Math.max(1, Math.min(qty + delta, maxQty));
+    const el = document.getElementById('qty-display');
+    if (el) el.textContent = qty;
+  }
+
+  // ---- ADD TO CART ----
+  function addToCart() {
+    if (!product) return;
+    Cart.add(product, qty);
+  }
+
+  // ---- BUY NOW ----
+  function buyNow() {
+    if (!product) return;
+    Cart.add(product, qty);
+    window.location.href = 'cart.html';
+  }
+
+  // ---- BOOT ----
+  loadProduct();
+</script>
+</body>
+</html>

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart — EStore</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ---- PAGE HEADER ---- */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .page-header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .item-total-count {
+      color: var(--text-sub);
+      font-size: 0.875rem;
+      margin-top: 3px;
+    }
+
+    /* ---- CART LAYOUT ---- */
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ---- CART ITEMS LIST ---- */
+    .cart-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cart-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 90px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      transition: box-shadow 0.18s;
+    }
+
+    .cart-item:hover {
+      box-shadow: var(--shadow);
+    }
+
+    .item-img {
+      width: 90px;
+      height: 90px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .item-cat {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .item-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.4;
+      display: -webkit-box;
+      
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .item-name a:hover { color: var(--primary); }
+
+    .item-unit {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .item-discount-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: #fee2e2;
+      color: var(--red);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Item right column */
+    .item-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .item-line-price {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      background: var(--bg);
+      border: none;
+      font-size: 1.1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .qty-btn:hover { background: var(--border); }
+
+    .qty-num {
+      min-width: 34px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 0;
+      transition: color 0.18s;
+    }
+
+    .remove-btn:hover { color: var(--red); }
+
+    /* ---- BILL SUMMARY ---- */
+    .bill-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      position: sticky;
+      top: 80px;
+    }
+
+    .bill-title {
+      font-size: 1rem;
+      font-weight: 800;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Mini product list inside summary */
+    .bill-items {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      padding-right: 2px;
+      scrollbar-width: thin;
+    }
+
+    .bill-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .bill-item:last-child { border-bottom: none; }
+
+    .bill-item img {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .bill-item-name {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .bill-item-price {
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Summary rows */
+    .bill-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .bill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+    }
+
+    .bill-row .label { color: var(--text-sub); }
+    .bill-row .value { font-weight: 600; }
+
+    .bill-row.savings .label { color: var(--green); }
+    .bill-row.savings .value { color: var(--green); font-weight: 700; }
+
+    .bill-row.free-ship .value { color: var(--green); }
+
+    hr.bill-hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    .bill-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bill-total .label { font-size: 0.95rem; font-weight: 700; }
+
+    .bill-total .value {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      font-size: 1rem;
+      border-radius: 8px;
+    }
+
+    .secure-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 9px;
+    }
+
+    /* Promo code */
+    .promo-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .promo-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .promo-input {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      outline: none;
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+
+    .promo-input:focus { border-color: var(--primary); }
+    .promo-input::placeholder { color: var(--text-muted); }
+
+    .promo-btn {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.18s;
+    }
+
+    .promo-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Items header */
+    .items-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .items-header-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sub);
+    }
+
+    .clear-btn {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.18s;
+    }
+
+    .clear-btn:hover { color: var(--red); }
+
+    @media (max-width: 900px) {
+      .cart-layout { grid-template-columns: 1fr; }
+      .bill-box { position: static; }
+    }
+
+    @media (max-width: 520px) {
+      .cart-item { grid-template-columns: 72px 1fr; }
+      .item-controls {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ======== NAVBAR ======== -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-logo">E<span>Store</span></a>
+
+    <div class="nav-search">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Search products…"
+             onclick="window.location.href='index.html'" readonly />
+    </div>
+
+    <a href="cart.html" class="nav-cart" style="background:var(--primary-dk)">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      Cart
+      <span class="cart-count" id="cart-count" style="display:none">0</span>
+    </a>
+  </div>
+</nav>
+
+<!-- ======== MAIN ======== -->
+<main class="page">
+
+  <div class="page-header">
+    <div>
+      <h1>Your Cart</h1>
+      <div class="item-total-count" id="item-total-count"></div>
+    </div>
+    <a href="index.html" class="btn btn-outline">← Continue Shopping</a>
+  </div>
+
+  <div id="cart-root"></div>
+
+</main>
+
+<script src="utils.js"></script>
+<script>
+  // Constants
+  const TAX_RATE             = 0.08;   // 8%
+  const FREE_SHIP_THRESHOLD  = 50;
+  const SHIP_COST            = 4.99;
+
+  // ---- RENDER CART ----
+  function renderCart() {
+    const items   = Cart.get();
+    const root    = document.getElementById('cart-root');
+    const countEl = document.getElementById('item-total-count');
+
+    const totalQty = items.reduce((s, i) => s + i.qty, 0);
+    countEl.textContent = `${totalQty} item${totalQty !== 1 ? 's' : ''} in your cart`;
+
+    if (items.length === 0) {
+      root.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🛒</div>
+          <h3>Your cart is empty</h3>
+          <p>Add some products and they will appear here.</p>
+          <a href="index.html" class="btn btn-primary">Start Shopping</a>
+        </div>`;
+      return;
+    }
+
+    // ---- Calculations ----
+    const subtotalOriginal = items.reduce((s, i) => s + i.price * i.qty, 0);
+    const subtotalFinal    = items.reduce((s, i) => s + finalPrice(i.price, i.discountPercentage) * i.qty, 0);
+    const totalDiscount    = subtotalOriginal - subtotalFinal;
+    const shippingFee      = subtotalFinal >= FREE_SHIP_THRESHOLD ? 0 : SHIP_COST;
+    const taxAmount        = subtotalFinal * TAX_RATE;
+    const grandTotal       = subtotalFinal + shippingFee + taxAmount;
+
+    root.innerHTML = `
+      <div class="cart-layout">
+
+        <!-- LEFT: Cart items -->
+        <div>
+          <div class="items-header">
+            <span class="items-header-label">${items.length} product${items.length > 1 ? 's' : ''}</span>
+            <button class="clear-btn" onclick="clearCart()">Remove all</button>
+          </div>
+
+          <div class="cart-items-list" id="cart-items-list">
+            ${items.map(item => renderItem(item)).join('')}
+          </div>
+        </div>
+
+        <!-- RIGHT: Bill Summary -->
+        <div class="bill-box">
+          <div class="bill-title">🧾 Bill Summary</div>
+
+          <!-- Mini item list -->
+          <div class="bill-items">
+            ${items.map(item => {
+              const lp = finalPrice(item.price, item.discountPercentage) * item.qty;
+              return `
+                <div class="bill-item">
+                  <img src="${item.thumbnail}" alt="${item.title}"
+                       onerror="this.src='https://placehold.co/34x34/e5e7eb/6b7280?text=?'" />
+                  <span class="bill-item-name">${item.title} ×${item.qty}</span>
+                  <span class="bill-item-price">${fmt(lp)}</span>
+                </div>`;
+            }).join('')}
+          </div>
+
+          <!-- Summary rows -->
+          <div class="bill-rows">
+            <div class="bill-row">
+              <span class="label">Subtotal (${totalQty} items)</span>
+              <span class="value">${fmt(subtotalOriginal)}</span>
+            </div>
+
+            ${totalDiscount > 0 ? `
+            <div class="bill-row savings">
+              <span class="label">Product Discount</span>
+              <span class="value">− ${fmt(totalDiscount)}</span>
+            </div>` : ''}
+
+            <div class="bill-row ${shippingFee === 0 ? 'free-ship' : ''}">
+              <span class="label">Shipping</span>
+              <span class="value">${shippingFee === 0 ? 'FREE' : fmt(shippingFee)}</span>
+            </div>
+
+            ${shippingFee > 0 ? `
+            <div style="font-size:0.72rem;color:var(--text-muted);text-align:right">
+              Add ${fmt(FREE_SHIP_THRESHOLD - subtotalFinal)} more for free shipping
+            </div>` : ''}
+
+            <div class="bill-row">
+              <span class="label">Tax (${(TAX_RATE * 100).toFixed(0)}%)</span>
+              <span class="value">${fmt(taxAmount)}</span>
+            </div>
+          </div>
+
+          <hr class="bill-hr" />
+
+          <!-- Grand Total -->
+          <div class="bill-total">
+            <span class="label">Total</span>
+            <span class="value">${fmt(grandTotal)}</span>
+          </div>
+
+          ${totalDiscount > 0 ? `
+          <div style="text-align:center;font-size:0.78rem;color:var(--green);font-weight:700;margin-top:8px">
+            🎉 You're saving ${fmt(totalDiscount)} on this order!
+          </div>` : ''}
+
+          <!-- Checkout -->
+          <button class="btn btn-primary checkout-btn" onclick="checkout()">
+            Proceed to Checkout →
+          </button>
+
+          <p class="secure-note">🔒 Secure &amp; encrypted checkout</p>
+
+          <!-- Promo code -->
+          <div class="promo-section">
+            <div class="promo-label">Have a promo code?</div>
+            <div class="promo-row">
+              <input class="promo-input" id="promo-input" type="text" placeholder="Enter code…" />
+              <button class="promo-btn" onclick="applyPromo()">Apply</button>
+            </div>
+          </div>
+        </div>
+
+      </div>`;
+  }
+
+  // ---- RENDER SINGLE ITEM ----
+  function renderItem(item) {
+    const unitFinal    = finalPrice(item.price, item.discountPercentage);
+    const lineTotal    = unitFinal * item.qty;
+    const hasDiscount  = item.discountPercentage >= 1;
+
+    return `
+      <div class="cart-item" id="ci-${item.id}">
+        <img class="item-img"
+             src="${item.thumbnail}"
+             alt="${item.title}"
+             onerror="this.src='https://placehold.co/90x90/e5e7eb/6b7280?text=?'" />
+
+        <div class="item-info">
+          <div class="item-cat">Product</div>
+          <div class="item-name">
+            <a href="product.html?id=${item.id}">${item.title}</a>
+          </div>
+          <div class="item-unit">
+            ${fmt(unitFinal)} each
+            ${hasDiscount ? `<span class="item-discount-tag">-${Math.round(item.discountPercentage)}%</span>` : ''}
+          </div>
+          ${item.stock <= 5 ? `<div style="font-size:0.72rem;color:var(--accent);font-weight:600">Only ${item.stock} left in stock</div>` : ''}
+        </div>
+
+        <div class="item-controls">
+          <div class="item-line-price">${fmt(lineTotal)}</div>
+
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id}, +1)">+</button>
+          </div>
+
+          <button class="remove-btn" onclick="removeItem(${item.id})">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+              <path d="M9 6V4h6v2"/>
+            </svg>
+            Remove
+          </button>
+        </div>
+      </div>`;
+  }
+
+  // ---- ACTIONS ----
+  function changeQty(id, delta) {
+    const items = Cart.get();
+    const item  = items.find(i => i.id === id);
+    if (!item) return;
+    const newQty = item.qty + delta;
+    Cart.updateQty(id, newQty);   // handles remove if <= 0
+    renderCart();
+  }
+
+  function removeItem(id) {
+    Cart.remove(id);
+    toast('Item removed', 'error');
+    renderCart();
+  }
+
+  function clearCart() {
+    if (!confirm('Remove all items from cart?')) return;
+    Cart.clear();
+    renderCart();
+  }
+
+  function checkout() {
+    toast('Proceeding to checkout…', 'success');
+    setTimeout(() => {
+      alert('✅ Order placed! (This is a demo — no real checkout.)');
+    }, 1000);
+  }
+
+  function applyPromo() {
+    const code = (document.getElementById('promo-input').value || '').trim().toUpperCase();
+    if (!code) { toast('Enter a promo code first', 'error'); return; }
+    toast(`Code "${code}" is not valid`, 'error');
+  }
+
+  // ---- BOOT ----
+  renderCart();
+</script>
+</body>
+</html>
